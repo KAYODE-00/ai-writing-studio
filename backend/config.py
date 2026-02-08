@@ -1,17 +1,20 @@
+
 import os
 from dotenv import load_dotenv
 
 load_dotenv()
 
+# Groq configuration
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
-MODEL = os.getenv(
+GROQ_MODEL = os.getenv(
     "GROQ_MODEL",
-    "llama-3.3-70b-versatile"
+    "openai/gpt-oss-120b"
 )
 
-MAX_AGENT_STEPS = 5
+# Application configuration
+APP_NAME = "AI Customer Support Assistant"
+APP_VERSION = "1.0.0"
 
-APP_NAME = "AI Customer support assistant"
-SUPPORT_EMAIL = "qaymail00@gmail.com"
-STORE_NAME = "Qay's store"
+# Agent configuration
+MAX_AGENT_STEPS = 5

@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Kay's Support | AI Assistant</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">K</div>
+                <div>
+                    <h2>Kay's Store</h2>
+                    <span>Customer Support</span>
+                </div>
+            </div>
+
+            <button class="new-chat-btn" id="newChatBtn">
+                <span>＋</span> New conversation
+            </button>
+
+            <div class="sidebar-section">
+                <p class="section-label">SUPPORT</p>
+
+                <div class="sidebar-item active">
+                    <span>✦</span> AI Assistant
+                </div>
+
+                <div class="sidebar-item">
+                    <span>◷</span> Order enquiries
+                </div>
+
+                <div class="sidebar-item">
+                    <span>◈</span> Help center
+                </div>
+            </div>
+
+            <div class="sidebar-bottom">
+                <div class="user-profile">
+                    <div class="avatar">K</div>
+                    <div>
+                        <strong>Guest customer</strong>
+                        <span>Online</span>
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+
+
+        <!-- Main chat -->
+        <main class="chat-area">
+
+            <header class="chat-header">
+
+                <div class="assistant-info">
+                    <div class="assistant-avatar">✦</div>
+
+                    <div>
+                        <h3>AI Support Assistant</h3>
+                        <span>
+                            <span class="online-dot"></span>
+                            Here to help you
+                        </span>
+                    </div>
+                </div>
+
+                <div class="header-label">
+                    AI POWERED SUPPORT
+                </div>
+
+            </header>
+
+
+            <!-- Messages -->
+            <section class="messages" id="messages">
+
+                <div class="welcome-message">
+
+                    <div class="welcome-icon">✦</div>
+
+                    <h1>How can we help you today?</h1>
+
+                    <p>
+                        Ask me about your orders, delivery,
+                        refunds, or payment information.
+                    </p>
+
+                    <div class="suggestions">
+
+                        <button class="suggestion"
+                            data-question="Where is my order 1005?">
+                            Track my order
+                        </button>
+
+                        <button class="suggestion"
+                            data-question="What is your refund policy?">
+                            Refund policy
+                        </button>
+
+                        <button class="suggestion"
+                            data-question="What payment methods do you accept?">
+                            Payment methods
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Message input -->
+            <footer class="chat-footer">
+
+                <form id="chatForm" class="message-form">
+
+                    <input
+                        type="text"
+                        id="messageInput"
+                        placeholder="Ask us anything..."
+                        autocomplete="off"
+                        maxlength="2000"
+                        required
+                    >
+
+                    <button type="submit" id="sendBtn">
+                        Send
+                    </button>
+
+                </form>
+
+                <p class="disclaimer">
+                    AI responses may contain mistakes.
+                    Please verify important information.
+                </p>
+
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

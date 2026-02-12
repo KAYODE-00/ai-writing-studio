@@ -1,162 +1,144 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Kay's Support | AI Assistant</title>
+    <title>Scribe | AI Writing Agent</title>
 
     <link rel="stylesheet" href="style.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 
 <body>
-
     <div class="app-container">
-
-        <!-- Sidebar -->
         <aside class="sidebar">
-
             <div class="brand">
-                <div class="brand-icon">K</div>
+                <img src="assets/scribe-logo.png" alt="Scribe logo" class="logo">
                 <div>
-                    <h2>Kay's Store</h2>
-                    <span>Customer Support</span>
+                    <h2>Scribe</h2>
+                    <span>AI Writing Agent</span>
                 </div>
             </div>
 
             <button class="new-chat-btn" id="newChatBtn">
-                <span>＋</span> New conversation
+                <span>＋</span> New document
             </button>
 
             <div class="sidebar-section">
-                <p class="section-label">SUPPORT</p>
+                <p class="section-label">WORKSPACE</p>
 
                 <div class="sidebar-item active">
-                    <span>✦</span> AI Assistant
-                </div>
-
-                <div class="sidebar-item">
-                    <span>◷</span> Order enquiries
-                </div>
-
-                <div class="sidebar-item">
-                    <span>◈</span> Help center
+                    <span>✦</span> AI Writer
                 </div>
             </div>
 
             <div class="sidebar-bottom">
                 <div class="user-profile">
-                    <div class="avatar">K</div>
+                    <div class="avatar">S</div>
                     <div>
-                        <strong>Guest customer</strong>
-                        <span>Online</span>
+                        <strong>Scribe Workspace</strong>
+                        <span>Ready to write</span>
                     </div>
                 </div>
             </div>
-
         </aside>
 
-
-        <!-- Main chat -->
         <main class="chat-area">
-
             <header class="chat-header">
-
                 <div class="assistant-info">
                     <div class="assistant-avatar">✦</div>
-
                     <div>
-                        <h3>AI Support Assistant</h3>
-                        <span>
-                            <span class="online-dot"></span>
-                            Here to help you
-                        </span>
+                        <h3>Scribe AI Writer</h3>
+                        <span><span class="online-dot"></span>Turn your ideas into words</span>
                     </div>
                 </div>
 
-                <div class="header-label">
-                    AI POWERED SUPPORT
-                </div>
-
+                <div class="header-label">AI WRITING WORKSPACE</div>
             </header>
 
-
-            <!-- Messages -->
             <section class="messages" id="messages">
-
                 <div class="welcome-message">
-
                     <div class="welcome-icon">✦</div>
 
-                    <h1>How can we help you today?</h1>
-
+                    <h1>What would you like to write?</h1>
                     <p>
-                        Ask me about your orders, delivery,
-                        refunds, or payment information.
+                        Create content, improve a draft, or turn your ideas
+                        into clear, engaging writing.
                     </p>
 
                     <div class="suggestions">
-
-                        <button class="suggestion"
-                            data-question="Where is my order 1005?">
-                            Track my order
+                        <button class="suggestion" data-type="Blog post">
+                            Write a blog post
                         </button>
-
-                        <button class="suggestion"
-                            data-question="What is your refund policy?">
-                            Refund policy
+                        <button class="suggestion" data-type="Professional email">
+                            Draft an email
                         </button>
-
-                        <button class="suggestion"
-                            data-question="What payment methods do you accept?">
-                            Payment methods
+                        <button class="suggestion" data-type="Social media caption">
+                            Create a caption
                         </button>
-
+                        <button class="suggestion" data-type="Product description">
+                            Describe a product
+                        </button>
                     </div>
-
                 </div>
-
             </section>
 
-
-            <!-- Message input -->
             <footer class="chat-footer">
-
                 <form id="chatForm" class="message-form">
+                    <div class="writing-controls">
+                        <label>
+                            <span>Content type</span>
+                            <select id="contentType">
+                                <option value="General writing">General writing</option>
+                                <option value="Blog post">Blog post</option>
+                                <option value="Professional email">Professional email</option>
+                                <option value="Social media caption">Social media caption</option>
+                                <option value="Product description">Product description</option>
+                                <option value="Advertisement">Advertisement</option>
+                                <option value="Business proposal">Business proposal</option>
+                                <option value="Rewrite or improve">Rewrite or improve</option>
+                            </select>
+                        </label>
 
-                    <input
-                        type="text"
+                        <label>
+                            <span>Tone</span>
+                            <select id="tone">
+                                <option value="Natural">Natural</option>
+                                <option value="Professional">Professional</option>
+                                <option value="Friendly">Friendly</option>
+                                <option value="Persuasive">Persuasive</option>
+                                <option value="Creative">Creative</option>
+                                <option value="Formal">Formal</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <textarea
                         id="messageInput"
-                        placeholder="Ask us anything..."
+                        placeholder="Describe what you want to write..."
                         autocomplete="off"
-                        maxlength="2000"
+                        maxlength="4000"
+                        rows="3"
                         required
-                    >
+                    ></textarea>
 
-                    <button type="submit" id="sendBtn">
-                        Send
-                    </button>
-
+                    <div class="form-bottom">
+                        <span class="input-hint">Include your topic, audience, and any important details.</span>
+                        <button type="submit" id="sendBtn">Generate</button>
+                    </div>
                 </form>
 
                 <p class="disclaimer">
-                    AI responses may contain mistakes.
-                    Please verify important information.
+                    AI-generated content may contain mistakes. Review before using.
                 </p>
-
             </footer>
-
         </main>
-
     </div>
 
     <script src="script.js"></script>
-
 </body>
 </html>

@@ -48,6 +48,17 @@ button {
     padding: 28px 20px;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
+    transition:
+        width 0.25s ease,
+        padding 0.25s ease;
+}
+
+.app-container.sidebar-collapsed .sidebar {
+    width: 0;
+    padding-left: 0;
+    padding-right: 0;
+    border-right: 0;
 }
 
 .brand {
@@ -85,6 +96,7 @@ button {
     font-size: 13px;
     font-weight: 600;
     margin-bottom: 35px;
+    white-space: nowrap;
 }
 
 .new-chat-btn:hover {
@@ -111,6 +123,7 @@ button {
     color: #6e7688;
     font-size: 13px;
     margin-bottom: 7px;
+    white-space: nowrap;
 }
 
 .sidebar-item span {
@@ -123,6 +136,46 @@ button {
     font-weight: 600;
 }
 
+.history-section {
+    margin-top: 28px;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.chat-history {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 45vh;
+    overflow-y: auto;
+}
+
+.history-item {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: #6e7688;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.history-item:hover,
+.history-item.active {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.history-empty {
+    color: var(--muted);
+    font-size: 11px;
+    padding: 8px 12px;
+}
+
 .sidebar-bottom {
     margin-top: auto;
 }
@@ -133,11 +186,13 @@ button {
     gap: 12px;
     padding-top: 20px;
     border-top: 1px solid var(--border);
+    white-space: nowrap;
 }
 
 .avatar {
     width: 36px;
     height: 36px;
+    flex-shrink: 0;
     border-radius: 50%;
     background: var(--avatar-bg);
     color: var(--primary);
@@ -163,13 +218,33 @@ button {
     padding: 0 45px;
     display: flex;
     align-items: center;
+    gap: 16px;
     justify-content: space-between;
+}
+
+.sidebar-toggle {
+    position: relative;
+    z-index: 11;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 18px;
+}
+
+.sidebar-toggle:hover {
+    border-color: var(--primary);
+    color: var(--primary);
 }
 
 .assistant-info {
     display: flex;
     align-items: center;
     gap: 13px;
+    margin-right: auto;
 }
 
 .assistant-avatar {
@@ -425,7 +500,22 @@ button {
 
 @media (max-width: 750px) {
     .sidebar {
-        display: none;
+        display: flex;
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 10;
+        width: 260px;
+        overflow-y: auto;
+        box-shadow: 8px 0 24px rgba(23, 32, 51, 0.08);
+    }
+
+    .app-container.sidebar-collapsed .sidebar {
+        width: 0;
+        padding-left: 0;
+        padding-right: 0;
+        box-shadow: none;
     }
 
     .chat-header {

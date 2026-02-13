@@ -1,20 +1,19 @@
-
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from agent import run_agent
-from config import APP_NAME, APP_VERSION
+from config import APP_VERSION
 
 
 app = FastAPI(
-    title=APP_NAME,
+    title="Scribe AI Writing Agent",
     version=APP_VERSION,
-    description="AI-powered customer support API"
+    description="AI-powered writing assistant API"
 )
 
 
-# Allow our local frontend to communicate with the backend.
+# Allow the local frontend to communicate with the backend.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -30,7 +29,7 @@ app.add_middleware(
 class ChatRequest(BaseModel):
     question: str = Field(
         min_length=1,
-        max_length=2000
+        max_length=6000
     )
 
 
@@ -38,7 +37,7 @@ class ChatRequest(BaseModel):
 def home():
     return {
         "status": "success",
-        "message": "AI Customer Support API is running",
+        "message": "Scribe AI Writing Agent API is running",
         "version": APP_VERSION
     }
 
@@ -52,7 +51,6 @@ def health():
 
 @app.post("/chat")
 def chat(request: ChatRequest):
-
     try:
         answer = run_agent(request.question)
 
@@ -63,7 +61,7 @@ def chat(request: ChatRequest):
         }
 
     except Exception:
-        # Avoid exposing internal errors or secrets to customers.
+        # Avoid exposing internal errors or secrets to the frontend.
         raise HTTPException(
             status_code=500,
             detail="Something went wrong. Please try again."

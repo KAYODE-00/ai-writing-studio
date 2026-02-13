@@ -1,7 +1,7 @@
 
 from groq import Groq
 
-from config import GROQ_API_KEY, GROQ_MODEL
+from .config import GROQ_API_KEY, GROQ_MODEL
 
 
 # Create the Groq client only when needed.

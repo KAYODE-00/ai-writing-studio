@@ -563,4 +563,21 @@ button {
         max-width: 65%;
         line-height: 1.5;
     }
+
+.chat-area {
+    height: 100vh;
+    min-height: 0;
+}
+
+.messages {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.chat-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    flex-shrink: 0;
 }

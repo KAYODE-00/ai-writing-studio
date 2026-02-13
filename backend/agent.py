@@ -1,5 +1,4 @@
-from llm import llm_raw
-
+from .llm import llm_raw
 
 SYSTEM_PROMPT = """
 You are Scribe, a helpful and skilled AI writing assistant.

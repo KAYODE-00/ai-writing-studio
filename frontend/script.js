@@ -161,6 +161,7 @@ function removeTyping() {
     document.getElementById("typingIndicator")?.remove();
 }
 
+
 async function sendMessage(userPrompt) {
     const prompt = userPrompt.trim();
 
@@ -182,6 +183,16 @@ async function sendMessage(userPrompt) {
         "user"
     );
 
+    // Get previous messages, excluding the current message.
+    const conversation = getActiveConversation();
+
+    const history = conversation.messages
+        .slice(0, -1)
+        .map(message => ({
+            role: message.sender,
+            content: message.text
+        }));
+
     messageInput.value = "";
     sendBtn.disabled = true;
     showTyping();
@@ -190,7 +201,10 @@ async function sendMessage(userPrompt) {
         const response = await fetch(API_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ question })
+            body: JSON.stringify({
+                question,
+                history
+            })
         });
 
         const data = await response.json();
@@ -205,6 +219,7 @@ async function sendMessage(userPrompt) {
 
         removeTyping();
         addMessage(data.answer, "assistant");
+
     } catch (error) {
         removeTyping();
 
@@ -214,11 +229,13 @@ async function sendMessage(userPrompt) {
             "Sorry, Scribe couldn't complete that request. Check that the backend is running, then try again.",
             "assistant"
         );
+
     } finally {
         sendBtn.disabled = false;
         messageInput.focus();
     }
 }
+
 
 chatForm.addEventListener("submit", event => {
     event.preventDefault();

@@ -1,4 +1,5 @@
-const API_URL = "http://127.0.0.1:8000/chat";
+
+const API_URL = "/chat";
 const STORAGE_KEY = "scribe_chat_history";
 
 const chatForm = document.getElementById("chatForm");
@@ -9,7 +10,6 @@ const newChatBtn = document.getElementById("newChatBtn");
 const contentType = document.getElementById("contentType");
 const tone = document.getElementById("tone");
 const chatHistory = document.getElementById("chatHistory");
-
 const sidebarToggle = document.getElementById("sidebarToggle");
 const appContainer = document.querySelector(".app-container");
 
@@ -65,9 +65,8 @@ function renderHistory() {
     chatHistory.innerHTML = "";
 
     if (conversations.length === 0) {
-        chatHistory.innerHTML = `
-            <p class="history-empty">Your conversations will appear here.</p>
-        `;
+        chatHistory.innerHTML =
+            '<p class="history-empty">Your conversations will appear here.</p>';
         return;
     }
 
@@ -98,8 +97,13 @@ function renderMessages(conversation) {
         return;
     }
 
-    conversation.messages.forEach(message => {
-        addMessage(message.text, message.sender, false);
+    conversation.messages.forEach((message, index) => {
+        addMessage(
+            message.text,
+            message.sender,
+            false,
+            index
+        );
     });
 }
 
@@ -112,7 +116,7 @@ function openConversation(id) {
     renderHistory();
 }
 
-function addMessage(text, sender, save = true) {
+function addMessage(text, sender, save = true, messageIndex = null) {
     const message = document.createElement("div");
     message.className = `message ${sender}`;
 
@@ -127,6 +131,34 @@ function addMessage(text, sender, save = true) {
     content.className = "message-content";
     content.textContent = text;
     message.appendChild(content);
+
+    if (sender === "assistant") {
+        const toolbar = document.createElement("div");
+        toolbar.className = "message-tools";
+
+        const actions = [
+            ["Copy", "copy"],
+            ["Download", "download"],
+            ["Regenerate", "regenerate"],
+            ["Improve", "improve"]
+        ];
+
+        actions.forEach(([label, action]) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "message-tool";
+            button.textContent = label;
+            button.dataset.action = action;
+
+            if (messageIndex !== null) {
+                button.dataset.messageIndex = messageIndex;
+            }
+
+            toolbar.appendChild(button);
+        });
+
+        message.appendChild(toolbar);
+    }
 
     messagesContainer.appendChild(message);
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
@@ -161,11 +193,30 @@ function removeTyping() {
     document.getElementById("typingIndicator")?.remove();
 }
 
+async function callScribe(question, history = []) {
+    const response = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question, history })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.detail || "The server returned an error.");
+    }
+
+    if (!data.answer) {
+        throw new Error("The assistant returned no answer.");
+    }
+
+    return data.answer;
+}
 
 async function sendMessage(userPrompt) {
     const prompt = userPrompt.trim();
 
-    if (!prompt) return;
+    if (!prompt || sendBtn.disabled) return;
 
     if (!activeConversationId) {
         createConversation();
@@ -178,12 +229,8 @@ async function sendMessage(userPrompt) {
         "Please create the requested content. Return the content directly, without explaining your process."
     ].join("\n");
 
-    addMessage(
-        `${contentType.value} · ${tone.value}\n\n${prompt}`,
-        "user"
-    );
+    addMessage(`${contentType.value} · ${tone.value}\n\n${prompt}`, "user");
 
-    // Get previous messages, excluding the current message.
     const conversation = getActiveConversation();
 
     const history = conversation.messages
@@ -198,44 +245,103 @@ async function sendMessage(userPrompt) {
     showTyping();
 
     try {
-        const response = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                question,
-                history
-            })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.detail || "The server returned an error.");
-        }
-
-        if (!data.answer) {
-            throw new Error("The assistant returned no answer.");
-        }
-
+        const answer = await callScribe(question, history);
         removeTyping();
-        addMessage(data.answer, "assistant");
-
+        addMessage(answer, "assistant");
     } catch (error) {
         removeTyping();
-
         console.error("Scribe request error:", error);
 
         addMessage(
             "Sorry, Scribe couldn't complete that request. Check that the backend is running, then try again.",
             "assistant"
         );
-
     } finally {
         sendBtn.disabled = false;
         messageInput.focus();
     }
 }
 
+async function handleMessageTool(action, index) {
+    const conversation = getActiveConversation();
+
+    if (!conversation) return;
+
+    const assistantMessage = conversation.messages[index];
+
+    if (!assistantMessage || assistantMessage.sender !== "assistant") return;
+
+    if (action === "copy") {
+        await navigator.clipboard.writeText(assistantMessage.text);
+        return;
+    }
+
+    if (action === "download") {
+        const blob = new Blob([assistantMessage.text], {
+            type: "text/plain;charset=utf-8"
+        });
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "scribe-content.txt";
+        link.click();
+
+        URL.revokeObjectURL(url);
+        return;
+    }
+
+    if (sendBtn.disabled) return;
+
+    const previousUserIndex = index - 1;
+
+    if (
+        previousUserIndex < 0 ||
+        conversation.messages[previousUserIndex].sender !== "user"
+    ) {
+        alert("The original writing request could not be found.");
+        return;
+    }
+
+    const previousUserMessage = conversation.messages[previousUserIndex];
+
+    let question;
+    let history;
+
+    if (action === "regenerate") {
+        question = `Create a fresh alternative response to this request:\n${previousUserMessage.text}`;
+
+        history = conversation.messages
+            .slice(0, previousUserIndex)
+            .map(message => ({
+                role: message.sender,
+                content: message.text
+            }));
+    } else if (action === "improve") {
+        question = `Improve the grammar, clarity, flow, and readability of this content while preserving its original meaning:\n\n${assistantMessage.text}`;
+
+        history = [];
+    } else {
+        return;
+    }
+
+    sendBtn.disabled = true;
+    showTyping();
+
+    try {
+        const answer = await callScribe(question, history);
+        removeTyping();
+
+        addMessage(answer, "assistant");
+    } catch (error) {
+        removeTyping();
+        console.error("Writing tool error:", error);
+        alert("Scribe couldn't complete that action. Please try again.");
+    } finally {
+        sendBtn.disabled = false;
+    }
+}
 
 chatForm.addEventListener("submit", event => {
     event.preventDefault();
@@ -243,13 +349,24 @@ chatForm.addEventListener("submit", event => {
 });
 
 messagesContainer.addEventListener("click", event => {
-    const button = event.target.closest(".suggestion");
+    const suggestion = event.target.closest(".suggestion");
 
-    if (!button) return;
+    if (suggestion) {
+        contentType.value = suggestion.dataset.type;
+        messageInput.placeholder =
+            `Describe the ${suggestion.dataset.type.toLowerCase()} you want...`;
+        messageInput.focus();
+        return;
+    }
 
-    contentType.value = button.dataset.type;
-    messageInput.placeholder = `Describe the ${button.dataset.type.toLowerCase()} you want...`;
-    messageInput.focus();
+    const toolButton = event.target.closest(".message-tool");
+
+    if (toolButton) {
+        handleMessageTool(
+            toolButton.dataset.action,
+            Number(toolButton.dataset.messageIndex)
+        );
+    }
 });
 
 newChatBtn.addEventListener("click", () => {
@@ -276,7 +393,6 @@ sidebarToggle.addEventListener("click", () => {
     sidebarToggle.title = isCollapsed ? "Expand sidebar" : "Collapse sidebar";
 });
 
-// Load saved conversations when Scribe opens.
 if (conversations.length > 0) {
     openConversation(conversations[0].id);
 } else {

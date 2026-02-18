@@ -136,12 +136,11 @@ function addMessage(text, sender, save = true, messageIndex = null) {
         const toolbar = document.createElement("div");
         toolbar.className = "message-tools";
 
-        const actions = [
-            ["Copy", "copy"],
-            ["Download", "download"],
-            ["Regenerate", "regenerate"],
-            ["Improve", "improve"]
-        ];
+const actions = [
+    ["Copy", "copy"],
+    ["Regenerate", "regenerate"],
+    ["Improve", "improve"]
+];
 
         actions.forEach(([label, action]) => {
             const button = document.createElement("button");
